@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑活动 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>编辑活动</h1>
+        <p>修改活动信息</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 700px; margin: 0 auto;">
+        <div class="card">
+            <div class="card-body p-20">
+                <form method="POST" action="{{ url_for('activities.edit', activity_id=activity.id) }}">
+                    <div class="form-group">
+                        <label for="title" class="required">活动标题</label>
+                        <input type="text" id="title" name="title" class="form-control" value="{{ activity.title }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description" class="required">活动内容</label>
+                        <textarea id="description" name="description" class="form-control" rows="6" required>{{ activity.description }}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location" class="required">活动地点</label>
+                        <input type="text" id="location" name="location" class="form-control" value="{{ activity.location or '' }}" required>
+                    </div>
+                    
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="start_time" class="required">开始时间</label>
+                            <input type="datetime-local" id="start_time" name="start_time" class="form-control" 
+                                   value="{{ activity.start_time.strftime('%Y-%m-%dT%H:%M') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="end_time" class="required">结束时间</label>
+                            <input type="datetime-local" id="end_time" name="end_time" class="form-control" 
+                                   value="{{ activity.end_time.strftime('%Y-%m-%dT%H:%M') }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="max_participants" class="required">最大参与人数</label>
+                        <input type="number" id="max_participants" name="max_participants" class="form-control" 
+                               value="{{ activity.max_participants }}" min="1" required>
+                        <small style="color: #666; margin-top: 5px; display: block;">
+                            当前已报名: {{ activity.current_participants }} 人
+                        </small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">发布状态</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="draft" {% if activity.status == 'draft' %}selected{% endif %}>草稿</option>
+                            <option value="published" {% if activity.status == 'published' %}selected{% endif %}>已发布</option>
+                            <option value="ongoing" {% if activity.status == 'ongoing' %}selected{% endif %}>进行中</option>
+                            <option value="ended" {% if activity.status == 'ended' %}selected{% endif %}>已结束</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex gap-10" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary btn-lg">保存修改</button>
+                        <a href="{{ url_for('activities.my_activities') }}" class="btn btn-secondary btn-lg">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

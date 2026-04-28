@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}社团列表 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>社团列表</h1>
+        <p>探索丰富多彩的校园社团</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="section-header">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span style="font-weight: 500;">分类筛选:</span>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{{ url_for('clubs.list_all') }}" class="btn btn-sm btn-outline-primary">全部</a>
+                {% for category in categories %}
+                <a href="{{ url_for('clubs.list_all', category=category) }}" class="btn btn-sm btn-outline-secondary">{{ category }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        {% if current_user.is_authenticated and not current_user.get_club() %}
+        <a href="{{ url_for('clubs.apply') }}" class="btn btn-primary">申请创建社团</a>
+        {% endif %}
+    </div>
+    
+    {% if clubs.items %}
+    <div class="grid grid-3">
+        {% for club in clubs.items %}
+        <div class="card club-card">
+            <div class="card-body">
+                <div class="club-header">
+                    <div class="club-logo">{{ club.name[:1] }}</div>
+                    <div class="club-info">
+                        <h3><a href="{{ url_for('clubs.detail', club_id=club.id) }}" style="color: #333; text-decoration: none;">{{ club.name }}</a></h3>
+                        <span class="badge badge-primary">{{ club.category }}</span>
+                    </div>
+                </div>
+                <p style="color: #666; margin-bottom: 15px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+                    {{ club.description or '暂无简介' }}
+                </p>
+                <div class="flex flex-between">
+                    <span style="color: #666; font-size: 0.9rem;">
+                        👥 {{ club.get_member_count() }} 名成员
+                    </span>
+                    <a href="{{ url_for('clubs.detail', club_id=club.id) }}" class="btn btn-sm btn-primary">查看详情</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if clubs.pages > 1 %}
+    <div class="pagination">
+        {% if clubs.has_prev %}
+        <a href="{{ url_for('clubs.list_all', page=clubs.prev_num) }}">&laquo; 上一页</a>
+        {% else %}
+        <span class="disabled">&laquo; 上一页</span>
+        {% endif %}
+        
+        {% for page in clubs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page %}
+                {% if page == clubs.page %}
+                <span class="active">{{ page }}</span>
+                {% else %}
+                <a href="{{ url_for('clubs.list_all', page=page) }}">{{ page }}</a>
+                {% endif %}
+            {% else %}
+            <span>...</span>
+            {% endif %}
+        {% endfor %}
+        
+        {% if clubs.has_next %}
+        <a href="{{ url_for('clubs.list_all', page=clubs.next_num) }}">下一页 &raquo;</a>
+        {% else %}
+        <span class="disabled">下一页 &raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <h3>暂无社团</h3>
+        <p>快来成为第一个社团的创建者吧！</p>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('clubs.apply') }}" class="btn btn-primary" style="margin-top: 15px;">申请创建社团</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

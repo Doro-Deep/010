@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}页面未找到 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 80px 0; text-align: center;">
+    <div style="font-size: 8rem; font-weight: bold; color: var(--primary-color); opacity: 0.2;">404</div>
+    <h1 style="margin-bottom: 20px; font-size: 2rem;">页面未找到</h1>
+    <p style="color: #666; margin-bottom: 30px; font-size: 1.1rem;">
+        抱歉，您访问的页面不存在或已被移除。
+    </p>
+    <div style="display: flex; gap: 15px; justify-content: center;">
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary btn-lg">返回首页</a>
+        <a href="javascript:history.back()" class="btn btn-secondary btn-lg">返回上页</a>
+    </div>
+</div>
+{% endblock %}

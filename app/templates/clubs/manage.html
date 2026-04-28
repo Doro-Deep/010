@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}我的社团 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>我的社团</h1>
+        <p>管理您的社团信息</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="content-with-sidebar">
+        <div class="sidebar">
+            <h4 style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;">功能菜单</h4>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('clubs.my_club') }}" class="active">社团概览</a></li>
+                <li><a href="{{ url_for('clubs.members') }}">成员管理</a></li>
+                <li><a href="{{ url_for('activities.create') }}">发布活动</a></li>
+                <li><a href="{{ url_for('announcements.create') }}">发布公告</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content-area">
+            <div class="card mb-20">
+                <div class="card-header">
+                    社团信息
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-2">
+                        <div>
+                            <span style="color: #666; display: block; margin-bottom: 5px;">社团名称</span>
+                            <strong>{{ club.name }}</strong>
+                        </div>
+                        <div>
+                            <span style="color: #666; display: block; margin-bottom: 5px;">社团分类</span>
+                            <span class="badge badge-primary">{{ club.category }}</span>
+                        </div>
+                        <div>
+                            <span style="color: #666; display: block; margin-bottom: 5px;">社长</span>
+                            <strong>{{ club.president.real_name if club.president else '暂无' }}</strong>
+                        </div>
+                        <div>
+                            <span style="color: #666; display: block; margin-bottom: 5px;">成立时间</span>
+                            <strong>{{ club.created_at.strftime('%Y-%m-%d') }}</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-20">
+                        <span style="color: #666; display: block; margin-bottom: 5px;">社团简介</span>
+                        <p style="white-space: pre-wrap;">{{ club.description or '暂无简介' }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>{{ club.get_member_count() }}</h3>
+                    <p>社团成员</p>
+                </div>
+                <div class="stat-card">
+                    <h3>{{ club.activities.count() }}</h3>
+                    <p>发布活动</p>
+                </div>
+                <div class="stat-card">
+                    <h3>{{ club.announcements.count() }}</h3>
+                    <p>社团公告</p>
+                </div>
+            </div>
+            
+            {% if membership.role in ['president', 'vice_president'] %}
+            <div class="card mt-20">
+                <div class="card-header flex flex-between">
+                    <span>快捷操作</span>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-4">
+                        <a href="{{ url_for('clubs.members') }}" class="card text-center" style="text-decoration: none; color: #333;">
+                            <div class="card-body">
+                                <div style="font-size: 2rem; margin-bottom: 10px;">👥</div>
+                                <strong>成员管理</strong>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('activities.create') }}" class="card text-center" style="text-decoration: none; color: #333;">
+                            <div class="card-body">
+                                <div style="font-size: 2rem; margin-bottom: 10px;">📅</div>
+                                <strong>发布活动</strong>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('announcements.create') }}" class="card text-center" style="text-decoration: none; color: #333;">
+                            <div class="card-body">
+                                <div style="font-size: 2rem; margin-bottom: 10px;">📢</div>
+                                <strong>发布公告</strong>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('activities.my_activities') }}" class="card text-center" style="text-decoration: none; color: #333;">
+                            <div class="card-body">
+                                <div style="font-size: 2rem; margin-bottom: 10px;">📋</div>
+                                <strong>活动列表</strong>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card mt-20">
+                <div class="card-header">
+                    最近公告
+                </div>
+                <div class="card-body">
+                    {% set recent_announcements = club.announcements.order_by(Announcement.created_at.desc()).limit(5).all() %}
+                    {% if recent_announcements %}
+                    <ul style="list-style: none;">
+                        {% for announcement in recent_announcements %}
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <div class="flex flex-between">
+                                <div>
+                                    {% if announcement.is_pinned %}
+                                    <span class="badge badge-warning">📌 置顶</span>
+                                    {% endif %}
+                                    <a href="{{ url_for('announcements.detail', announcement_id=announcement.id) }}" style="color: #333; text-decoration: none; margin-left: 5px;">
+                                        {{ announcement.title }}
+                                    </a>
+                                </div>
+                                <span style="color: #999; font-size: 0.85rem;">{{ announcement.created_at.strftime('%Y-%m-%d') }}</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p style="color: #666; text-align: center; padding: 20px;">暂无公告</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

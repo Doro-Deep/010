@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑资料 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>编辑资料</h1>
+        <p>修改您的个人信息</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card">
+            <div class="card-header">
+                基本信息
+            </div>
+            <div class="card-body p-20">
+                <form method="POST" action="{{ url_for('auth.edit_profile') }}">
+                    <div class="form-group">
+                        <label for="real_name" class="required">真实姓名</label>
+                        <input type="text" id="real_name" name="real_name" class="form-control" value="{{ current_user.real_name }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="required">邮箱</label>
+                        <input type="email" id="email" name="email" class="form-control" value="{{ current_user.email }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">手机号</label>
+                        <input type="tel" id="phone" name="phone" class="form-control" value="{{ current_user.phone or '' }}" placeholder="请输入手机号">
+                    </div>
+                    
+                    <div class="card mt-20" style="border: 1px dashed #ddd;">
+                        <div class="card-header" style="background-color: #f9f9f9;">
+                            修改密码 (留空则不修改)
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="new_password">新密码</label>
+                                <input type="password" id="new_password" name="new_password" class="form-control" placeholder="请输入新密码">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirm_password">确认新密码</label>
+                                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="请再次输入新密码">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-10" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary">保存修改</button>
+                        <a href="{{ url_for('auth.profile') }}" class="btn btn-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}成员管理 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>成员管理</h1>
+        <p>管理社团成员信息</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="content-with-sidebar">
+        <div class="sidebar">
+            <h4 style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;">功能菜单</h4>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('clubs.my_club') }}">社团概览</a></li>
+                <li><a href="{{ url_for('clubs.members') }}" class="active">成员管理</a></li>
+                <li><a href="{{ url_for('activities.create') }}">发布活动</a></li>
+                <li><a href="{{ url_for('announcements.create') }}">发布公告</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content-area">
+            <div class="card">
+                <div class="card-header flex flex-between">
+                    <span>成员列表 ({{ members|length }} 人)</span>
+                </div>
+                <div class="card-body">
+                    {% if members %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>学号</th>
+                                    <th>邮箱</th>
+                                    <th>职位</th>
+                                    <th>加入时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in members %}
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div style="width: 35px; height: 35px; background-color: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.9rem; font-weight: bold;">
+                                                {{ member.user.real_name[:1] }}
+                                            </div>
+                                            <span>{{ member.user.real_name }}</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ member.user.student_id }}</td>
+                                    <td>{{ member.user.email }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if member.role == 'president' else 'primary' if member.role == 'vice_president' else 'secondary' }}">
+                                            {% if member.role == 'president' %}社长{% elif member.role == 'vice_president' %}副社长{% else %}成员{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ member.join_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if current_membership.role == 'president' and member.role != 'president' %}
+                                        <div style="display: flex; gap: 5px;">
+                                            <form method="POST" action="{{ url_for('clubs.update_member_role', member_id=member.id) }}" style="display: inline;">
+                                                <select name="role" onchange="this.form.submit()" style="padding: 5px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 12px;">
+                                                    <option value="member" {% if member.role == 'member' %}selected{% endif %}>成员</option>
+                                                    <option value="vice_president" {% if member.role == 'vice_president' %}selected{% endif %}>副社长</option>
+                                                </select>
+                                            </form>
+                                            <form method="POST" action="{{ url_for('clubs.remove_member', member_id=member.id) }}" onsubmit="return confirm('确定要移除该成员吗？');" style="display: inline;">
+                                                <button type="submit" class="btn btn-danger btn-sm">移除</button>
+                                            </form>
+                                        </div>
+                                        {% else %}
+                                        <span style="color: #999;">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <h3>暂无成员</h3>
+                        <p>还没有成员加入社团</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if current_membership.role == 'president' %}
+            <div class="card mt-20">
+                <div class="card-header">
+                    职位说明
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div style="padding: 15px; background-color: #f8f9fa; border-radius: 8px; border-left: 3px solid #28a745;">
+                            <strong style="display: block; margin-bottom: 5px;">社长</strong>
+                            <p style="font-size: 0.85rem; color: #666;">拥有社团的全部管理权限，可修改成员职位、移除成员</p>
+                        </div>
+                        <div style="padding: 15px; background-color: #f8f9fa; border-radius: 8px; border-left: 3px solid #4a90d9;">
+                            <strong style="display: block; margin-bottom: 5px;">副社长</strong>
+                            <p style="font-size: 0.85rem; color: #666;">可发布活动、公告，但无法修改成员职位</p>
+                        </div>
+                        <div style="padding: 15px; background-color: #f8f9fa; border-radius: 8px; border-left: 3px solid #6c757d;">
+                            <strong style="display: block; margin-bottom: 5px;">普通成员</strong>
+                            <p style="font-size: 0.85rem; color: #666;">可浏览社团信息、报名活动</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
