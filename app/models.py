@@ -54,7 +54,7 @@ class Club(db.Model):
     category = db.Column(db.String(50), nullable=False)
     logo_url = db.Column(db.String(255))
     president_id = db.Column(db.Integer, db.ForeignKey('users.id'))
-    status = db.Column(db.Enum('pending', 'active', 'rejected'), default='pending')
+    status = db.Column(db.Enum('pending', 'active', 'inactive', 'rejected'), default='pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     

@@ -53,10 +53,17 @@
                                 <td>{{ club.president.real_name if club.president else '-' }}</td>
                                 <td>{{ club.get_member_count() }}</td>
                                 <td>
-                                    <span class="badge badge-{{ 'success' if club.status == 'active' else 'warning' if club.status == 'pending' else 'danger' }}">
-                                        {% if club.status == 'active' %}已通过
+                                    <span class="badge badge-{{ 
+                                        'success' if club.status == 'active' 
+                                        else 'warning' if club.status == 'pending' 
+                                        else 'secondary' if club.status == 'inactive'
+                                        else 'danger' 
+                                    }}">
+                                        {% if club.status == 'active' %}活跃
                                         {% elif club.status == 'pending' %}待审核
-                                        {% else %}已拒绝{% endif %}
+                                        {% elif club.status == 'inactive' %}已停用
+                                        {% elif club.status == 'rejected' %}已拒绝
+                                        {% else %}{{ club.status }}{% endif %}
                                     </span>
                                 </td>
                                 <td>{{ club.created_at.strftime('%Y-%m-%d') }}</td>
@@ -66,13 +73,17 @@
                                         {% if club.status == 'active' %}
                                         <form method="POST" action="{{ url_for('admin.toggle_club_status', club_id=club.id) }}" style="display: inline;">
                                             <input type="hidden" name="status" value="inactive">
-                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要停用该社团吗？');">停用</button>
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要停用「{{ club.name }}」吗？\n\n停用后成员将无法正常使用社团功能。');">停用</button>
                                         </form>
-                                        {% elif club.status == 'rejected' %}
+                                        {% elif club.status == 'inactive' %}
                                         <form method="POST" action="{{ url_for('admin.toggle_club_status', club_id=club.id) }}" style="display: inline;">
                                             <input type="hidden" name="status" value="active">
-                                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('确定要恢复该社团吗？');">恢复</button>
+                                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('确定要恢复「{{ club.name }}」吗？');">恢复</button>
                                         </form>
+                                        {% elif club.status == 'pending' %}
+                                        <a href="{{ url_for('admin.applications') }}" class="btn btn-sm btn-outline-warning">去审核</a>
+                                        {% elif club.status == 'rejected' %}
+                                        <span class="text-muted" style="font-size: 0.85rem;">已拒绝</span>
                                         {% endif %}
                                     </div>
                                 </td>

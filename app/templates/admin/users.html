@@ -57,13 +57,17 @@
                                 <td>{{ user.student_id }}</td>
                                 <td>{{ user.email }}</td>
                                 <td>
+                                    {% if user.role == 'admin' %}
+                                    <span class="badge badge-success">管理员</span>
+                                    <small style="color: #999; display: block; margin-top: 5px; font-size: 0.8rem;">(不可修改)</small>
+                                    {% else %}
                                     <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user.id) }}">
                                         <select name="role" onchange="this.form.submit()" style="padding: 5px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 12px;">
                                             <option value="student" {% if user.role == 'student' %}selected{% endif %}>学生</option>
                                             <option value="club_leader" {% if user.role == 'club_leader' %}selected{% endif %}>社团负责人</option>
-                                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>管理员</option>
                                         </select>
                                     </form>
+                                    {% endif %}
                                 </td>
                                 <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
                                 <td>
