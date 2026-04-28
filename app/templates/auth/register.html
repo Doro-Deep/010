@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}注册 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>用户注册</h1>
+        <p>创建您的账户，开始探索校园社团生活</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <div class="card">
+            <div class="card-body p-20">
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="username" class="required">用户名</label>
+                            <input type="text" id="username" name="username" class="form-control" placeholder="请输入用户名" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="student_id" class="required">学号</label>
+                            <input type="text" id="student_id" name="student_id" class="form-control" placeholder="请输入学号" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="real_name" class="required">真实姓名</label>
+                        <input type="text" id="real_name" name="real_name" class="form-control" placeholder="请输入真实姓名" required>
+                    </div>
+                    
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="password" class="required">密码</label>
+                            <input type="password" id="password" name="password" class="form-control" placeholder="请输入密码" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirm_password" class="required">确认密码</label>
+                            <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="请再次输入密码" required>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="email" class="required">邮箱</label>
+                            <input type="email" id="email" name="email" class="form-control" placeholder="请输入邮箱地址" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">手机号</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="请输入手机号">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 10px;">注册</button>
+                </form>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <p style="color: #666;">
+                        已有账户？<a href="{{ url_for('auth.login') }}" style="color: var(--primary-color);">立即登录</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

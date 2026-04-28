@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}公告通知 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>公告通知</h1>
+        <p>查看各社团发布的公告</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    {% if announcements.items %}
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        {% for announcement, club_name, creator_name in announcements.items %}
+        <div class="card">
+            <div class="card-header flex flex-between">
+                <div>
+                    <span class="badge badge-primary">{{ club_name }}</span>
+                    {% if announcement.is_pinned %}
+                    <span class="badge badge-warning" style="margin-left: 10px;">📌 置顶</span>
+                    {% endif %}
+                </div>
+                <span style="color: #999; font-size: 0.9rem;">
+                    {{ announcement.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h3 style="margin-bottom: 15px;">
+                    <a href="{{ url_for('announcements.detail', announcement_id=announcement.id) }}" style="color: #333; text-decoration: none;">
+                        {{ announcement.title }}
+                    </a>
+                </h3>
+                <p style="color: #666; line-height: 1.8;">
+                    {{ announcement.content[:200] }}{% if announcement.content|length > 200 %}...{% endif %}
+                </p>
+                <div class="flex flex-between" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <span style="color: #999; font-size: 0.9rem;">发布人: {{ creator_name }}</span>
+                    <a href="{{ url_for('announcements.detail', announcement_id=announcement.id) }}" class="btn btn-sm btn-outline-primary">阅读全文</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if announcements.pages > 1 %}
+    <div class="pagination" style="margin-top: 30px;">
+        {% if announcements.has_prev %}
+        <a href="{{ url_for('announcements.list_all', page=announcements.prev_num) }}">&laquo; 上一页</a>
+        {% else %}
+        <span class="disabled">&laquo; 上一页</span>
+        {% endif %}
+        
+        {% for page in announcements.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page %}
+                {% if page == announcements.page %}
+                <span class="active">{{ page }}</span>
+                {% else %}
+                <a href="{{ url_for('announcements.list_all', page=page) }}">{{ page }}</a>
+                {% endif %}
+            {% else %}
+            <span>...</span>
+            {% endif %}
+        {% endfor %}
+        
+        {% if announcements.has_next %}
+        <a href="{{ url_for('announcements.list_all', page=announcements.next_num) }}">下一页 &raquo;</a>
+        {% else %}
+        <span class="disabled">下一页 &raquo;</span>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <h3>暂无公告</h3>
+        <p>敬请期待社团发布的公告</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

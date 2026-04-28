@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}申请创建社团 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>申请创建社团</h1>
+        <p>填写社团信息，提交管理员审核</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 700px; margin: 0 auto;">
+        <div class="card">
+            <div class="card-body p-20">
+                <form method="POST" action="{{ url_for('clubs.apply') }}">
+                    <div class="form-group">
+                        <label for="club_name" class="required">社团名称</label>
+                        <input type="text" id="club_name" name="club_name" class="form-control" placeholder="请输入社团名称" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category" class="required">社团分类</label>
+                        <select id="category" name="category" class="form-control" required>
+                            <option value="">请选择分类</option>
+                            {% for category in categories %}
+                            <option value="{{ category }}">{{ category }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description" class="required">社团简介</label>
+                        <textarea id="description" name="description" class="form-control" rows="5" placeholder="请详细描述社团的宗旨、活动内容等" required></textarea>
+                    </div>
+                    
+                    <div class="card mt-20" style="border: 1px dashed #ddd;">
+                        <div class="card-header" style="background-color: #f9f9f9;">
+                            申请人信息
+                        </div>
+                        <div class="card-body">
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label>姓名</label>
+                                    <input type="text" class="form-control" value="{{ current_user.real_name }}" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label>学号</label>
+                                    <input type="text" class="form-control" value="{{ current_user.student_id }}" disabled>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact_phone" class="required">联系电话</label>
+                                <input type="tel" id="contact_phone" name="contact_phone" class="form-control" placeholder="请输入联系电话" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-10" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary btn-lg">提交申请</button>
+                        <a href="{{ url_for('clubs.list_all') }}" class="btn btn-secondary btn-lg">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

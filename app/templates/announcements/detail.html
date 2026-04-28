@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ announcement.title }} - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>{{ announcement.title }}</h1>
+        <p>{{ club_name }} · {{ announcement.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <div class="card">
+            <div class="card-header flex flex-between">
+                <div>
+                    <span class="badge badge-primary">{{ club_name }}</span>
+                    {% if announcement.is_pinned %}
+                    <span class="badge badge-warning" style="margin-left: 10px;">📌 置顶公告</span>
+                    {% endif %}
+                </div>
+                <span style="color: #999;">发布人: {{ creator_name }}</span>
+            </div>
+            <div class="card-body p-20">
+                <div style="line-height: 2; font-size: 1.05rem; white-space: pre-wrap;">
+                    {{ announcement.content }}
+                </div>
+            </div>
+            <div class="card-footer flex flex-between">
+                <span style="color: #999;">
+                    发布时间: {{ announcement.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    {% if announcement.updated_at != announcement.created_at %}
+                    · 更新时间: {{ announcement.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                    {% endif %}
+                </span>
+                <a href="{{ url_for('announcements.list_all') }}" class="btn btn-sm btn-secondary">返回列表</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

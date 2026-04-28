@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}我的活动 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>我的活动</h1>
+        <p>查看我报名和管理的活动</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="card mb-20">
+        <div class="card-header flex flex-between">
+            <span>我报名的活动</span>
+        </div>
+        <div class="card-body">
+            {% if my_registrations %}
+            <div class="grid grid-3">
+                {% for reg in my_registrations %}
+                <div class="card activity-card" style="margin: 0;">
+                    <div class="card-body">
+                        <div class="flex flex-between mb-10">
+                            <span class="badge badge-{{ 'success' if reg.activity.status == 'published' else 'warning' }}">
+                                {% if reg.activity.status == 'published' %}报名中{% else %}{{ reg.activity.status }}{% endif %}
+                            </span>
+                            <span class="badge badge-{{ 'success' if reg.status == 'registered' else 'secondary' }}">
+                                {% if reg.status == 'registered' %}已报名{% else %}{{ reg.status }}{% endif %}
+                            </span>
+                        </div>
+                        <h4 style="margin-bottom: 10px;">
+                            <a href="{{ url_for('activities.detail', activity_id=reg.activity.id) }}" style="color: #333; text-decoration: none;">
+                                {{ reg.activity.title }}
+                            </a>
+                        </h4>
+                        <p style="color: #666; font-size: 0.85rem; margin-bottom: 10px;">
+                            📅 {{ reg.activity.start_time.strftime('%Y-%m-%d %H:%M') }}
+                        </p>
+                        <p style="color: #666; font-size: 0.85rem;">
+                            📍 {{ reg.activity.location or '待定' }}
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="flex gap-10">
+                            <a href="{{ url_for('activities.detail', activity_id=reg.activity.id) }}" class="btn btn-sm btn-primary">查看详情</a>
+                            {% if reg.activity.status == 'published' and reg.status == 'registered' %}
+                            <form method="POST" action="{{ url_for('activities.cancel_registration', activity_id=reg.activity.id) }}" onsubmit="return confirm('确定要取消报名吗？');">
+                                <button type="submit" class="btn btn-sm btn-danger">取消报名</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding: 30px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 60px; height: 60px;">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <h3>暂无报名活动</h3>
+                <p>去活动中心看看有什么精彩活动吧！</p>
+                <a href="{{ url_for('activities.list_all') }}" class="btn btn-primary" style="margin-top: 15px;">浏览活动</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if managed_activities %}
+    <div class="card">
+        <div class="card-header flex flex-between">
+            <span>我管理的活动</span>
+            <a href="{{ url_for('activities.create') }}" class="btn btn-sm btn-outline-primary">发布新活动</a>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>活动标题</th>
+                        <th>开始时间</th>
+                        <th>地点</th>
+                        <th>报名人数</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in managed_activities %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" style="color: #333;">
+                                {{ activity.title }}
+                            </a>
+                        </td>
+                        <td>{{ activity.start_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ activity.location or '待定' }}</td>
+                        <td>{{ activity.current_participants }}/{{ activity.max_participants }}</td>
+                        <td>
+                            <span class="badge badge-{{ 'success' if activity.status == 'published' else 'warning' if activity.status == 'draft' else 'secondary' }}">
+                                {% if activity.status == 'draft' %}草稿
+                                {% elif activity.status == 'published' %}已发布
+                                {% elif activity.status == 'ongoing' %}进行中
+                                {% elif activity.status == 'ended' %}已结束
+                                {% else %}{{ activity.status }}{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <a href="{{ url_for('activities.edit', activity_id=activity.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                                <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" class="btn btn-sm btn-primary">查看</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

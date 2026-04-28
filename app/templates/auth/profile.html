@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}个人中心 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>个人中心</h1>
+        <p>查看和管理您的个人信息</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="grid grid-3">
+        <div class="card">
+            <div class="card-body text-center p-20">
+                <div style="width: 100px; height: 100px; background-color: var(--primary-color); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2.5rem; font-weight: bold;">
+                    {{ current_user.real_name[:1] }}
+                </div>
+                <h2 style="margin-bottom: 5px;">{{ current_user.real_name }}</h2>
+                <span class="badge badge-{{ 'success' if current_user.is_admin() else 'primary' if current_user.is_club_leader() else 'secondary' }}">
+                    {% if current_user.is_admin() %}管理员{% elif current_user.is_club_leader() %}社团负责人{% else %}普通用户{% endif %}
+                </span>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                基本信息
+            </div>
+            <div class="card-body">
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">用户名</span>
+                    <strong>{{ current_user.username }}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">学号</span>
+                    <strong>{{ current_user.student_id }}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">邮箱</span>
+                    <strong>{{ current_user.email }}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">手机号</span>
+                    <strong>{{ current_user.phone or '未设置' }}</strong>
+                </div>
+                <div>
+                    <span style="color: #666; display: block; margin-bottom: 5px;">注册时间</span>
+                    <strong>{{ current_user.created_at.strftime('%Y-%m-%d %H:%M') }}</strong>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-primary btn-sm">编辑资料</a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                快速操作
+            </div>
+            <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <a href="{{ url_for('activities.my_activities') }}" class="btn btn-outline-primary btn-sm">我的活动</a>
+                    
+                    {% if not current_user.get_club() %}
+                    <a href="{{ url_for('clubs.apply') }}" class="btn btn-outline-primary btn-sm">申请创建社团</a>
+                    <a href="{{ url_for('clubs.list_all') }}" class="btn btn-outline-primary btn-sm">浏览并加入社团</a>
+                    {% else %}
+                    <a href="{{ url_for('clubs.my_club') }}" class="btn btn-outline-primary btn-sm">我的社团</a>
+                    {% endif %}
+                    
+                    {% if current_user.is_admin() %}
+                    <a href="{{ url_for('admin.index') }}" class="btn btn-outline-primary btn-sm">管理后台</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

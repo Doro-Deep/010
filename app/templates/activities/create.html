@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}发布活动 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>发布活动</h1>
+        <p>创建新的社团活动</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 700px; margin: 0 auto;">
+        <div class="card">
+            <div class="card-body p-20">
+                <form method="POST" action="{{ url_for('activities.create') }}">
+                    <div class="form-group">
+                        <label for="title" class="required">活动标题</label>
+                        <input type="text" id="title" name="title" class="form-control" placeholder="请输入活动标题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description" class="required">活动内容</label>
+                        <textarea id="description" name="description" class="form-control" rows="6" placeholder="请详细描述活动内容、流程等" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location" class="required">活动地点</label>
+                        <input type="text" id="location" name="location" class="form-control" placeholder="请输入活动地点" required>
+                    </div>
+                    
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="start_time" class="required">开始时间</label>
+                            <input type="datetime-local" id="start_time" name="start_time" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="end_time" class="required">结束时间</label>
+                            <input type="datetime-local" id="end_time" name="end_time" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="max_participants" class="required">最大参与人数</label>
+                        <input type="number" id="max_participants" name="max_participants" class="form-control" value="100" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">发布状态</label>
+                        <select id="status" name="status" class="form-control">
+                            <option value="draft">保存为草稿</option>
+                            <option value="published">立即发布</option>
+                        </select>
+                        <small style="color: #666; margin-top: 5px; display: block;">
+                            选择"保存为草稿"可以稍后修改再发布
+                        </small>
+                    </div>
+                    
+                    <div class="flex gap-10" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary btn-lg">提交</button>
+                        <a href="{{ url_for('activities.my_activities') }}" class="btn btn-secondary btn-lg">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

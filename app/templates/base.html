@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}校园社团管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('main.index') }}" class="navbar-brand">
+                <span>🎓</span>
+                <span>校园社团管理系统</span>
+            </a>
+            <div class="navbar-menu">
+                <a href="{{ url_for('main.index') }}" {% if request.endpoint == 'main.index' %}class="active"{% endif %}>首页</a>
+                <a href="{{ url_for('clubs.list_all') }}" {% if request.endpoint and request.endpoint.startswith('clubs') %}class="active"{% endif %}>社团列表</a>
+                <a href="{{ url_for('activities.list_all') }}" {% if request.endpoint and request.endpoint.startswith('activities') %}class="active"{% endif %}>活动中心</a>
+                <a href="{{ url_for('announcements.list_all') }}" {% if request.endpoint and request.endpoint.startswith('announcements') %}class="active"{% endif %}>公告通知</a>
+                
+                {% if current_user.is_authenticated %}
+                <div class="dropdown">
+                    <a href="#" class="dropdown-toggle">{{ current_user.real_name }} ▼</a>
+                    <div class="dropdown-content">
+                        <a href="{{ url_for('auth.profile') }}">个人中心</a>
+                        <a href="{{ url_for('auth.edit_profile') }}">编辑资料</a>
+                        <a href="{{ url_for('activities.my_activities') }}">我的活动</a>
+                        {% if current_user.is_club_leader() %}
+                        <a href="{{ url_for('clubs.my_club') }}">我的社团</a>
+                        {% endif %}
+                        {% if current_user.is_admin() %}
+                        <a href="{{ url_for('admin.index') }}">管理后台</a>
+                        {% endif %}
+                        <hr style="margin: 5px 0; border: none; border-top: 1px solid #eee;">
+                        <a href="{{ url_for('auth.logout') }}">退出登录</a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}">登录</a>
+                <a href="{{ url_for('auth.register') }}">注册</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="container" style="padding-top: 20px;">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>关于我们</h4>
+                    <p>校园社团管理系统致力于为学校社团提供便捷的管理服务，促进社团文化的发展。</p>
+                </div>
+                <div class="footer-section">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="{{ url_for('clubs.list_all') }}">社团列表</a></li>
+                        <li><a href="{{ url_for('activities.list_all') }}">活动中心</a></li>
+                        <li><a href="{{ url_for('announcements.list_all') }}">公告通知</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>联系我们</h4>
+                    <ul>
+                        <li>邮箱: club@school.edu</li>
+                        <li>电话: 010-12345678</li>
+                        <li>地址: 学校行政楼</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 校园社团管理系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}管理后台 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>管理后台</h1>
+        <p>系统管理与数据统计</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="content-with-sidebar">
+        <div class="sidebar">
+            <h4 style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;">管理菜单</h4>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('admin.index') }}" class="active">仪表盘</a></li>
+                <li><a href="{{ url_for('admin.applications') }}">社团申请审核</a></li>
+                <li><a href="{{ url_for('admin.clubs') }}">社团管理</a></li>
+                <li><a href="{{ url_for('admin.users') }}">用户管理</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content-area">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>{{ total_users }}</h3>
+                    <p>注册用户</p>
+                </div>
+                <div class="stat-card">
+                    <h3>{{ active_clubs }}</h3>
+                    <p>活跃社团</p>
+                </div>
+                <div class="stat-card">
+                    <h3>{{ pending_applications }}</h3>
+                    <p>待审核申请</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header flex flex-between">
+                        <span>最近社团</span>
+                        <a href="{{ url_for('admin.clubs') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_clubs %}
+                        <ul style="list-style: none;">
+                            {% for club in recent_clubs %}
+                            <li style="padding: 12px 0; border-bottom: 1px solid #eee;">
+                                <div class="flex flex-between">
+                                    <div>
+                                        <strong>{{ club.name }}</strong>
+                                        <span class="badge badge-{{ 'success' if club.status == 'active' else 'warning' if club.status == 'pending' else 'danger' }}" style="margin-left: 10px;">
+                                            {% if club.status == 'active' %}已通过
+                                            {% elif club.status == 'pending' %}待审核
+                                            {% else %}已拒绝{% endif %}
+                                        </span>
+                                    </div>
+                                    <span style="color: #999; font-size: 0.85rem;">
+                                        {{ club.created_at.strftime('%Y-%m-%d') }}
+                                    </span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p style="color: #666; text-align: center; padding: 20px;">暂无社团</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header flex flex-between">
+                        <span>最近申请</span>
+                        <a href="{{ url_for('admin.applications') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_applications %}
+                        <ul style="list-style: none;">
+                            {% for app in recent_applications %}
+                            <li style="padding: 12px 0; border-bottom: 1px solid #eee;">
+                                <div class="flex flex-between">
+                                    <div>
+                                        <strong>{{ app.club_name }}</strong>
+                                        <span class="badge badge-{{ 'warning' if app.status == 'pending' else 'success' if app.status == 'approved' else 'danger' }}" style="margin-left: 10px;">
+                                            {% if app.status == 'pending' %}待审核
+                                            {% elif app.status == 'approved' %}已通过
+                                            {% else %}已拒绝{% endif %}
+                                        </span>
+                                    </div>
+                                    <span style="color: #999; font-size: 0.85rem;">
+                                        {{ app.applicant_name }}
+                                    </span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p style="color: #666; text-align: center; padding: 20px;">暂无申请</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
