@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}社团管理 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>社团管理</h1>
+        <p>管理所有社团信息</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="content-with-sidebar">
+        <div class="sidebar">
+            <h4 style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee;">管理菜单</h4>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('admin.index') }}">仪表盘</a></li>
+                <li><a href="{{ url_for('admin.applications') }}">社团申请审核</a></li>
+                <li><a href="{{ url_for('admin.clubs') }}" class="active">社团管理</a></li>
+                <li><a href="{{ url_for('admin.users') }}">用户管理</a></li>
+            </ul>
+        </div>
+        
+        <div class="main-content-area">
+            <div class="card">
+                <div class="card-header">
+                    社团列表
+                </div>
+                <div class="card-body">
+                    {% if clubs.items %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>社团名称</th>
+                                <th>分类</th>
+                                <th>社长</th>
+                                <th>成员数</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for club in clubs.items %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('clubs.detail', club_id=club.id) }}" style="color: #333; font-weight: 500;">
+                                        {{ club.name }}
+                                    </a>
+                                </td>
+                                <td>{{ club.category }}</td>
+                                <td>{{ club.president.real_name if club.president else '-' }}</td>
+                                <td>{{ club.get_member_count() }}</td>
+                                <td>
+                                    <span class="badge badge-{{ 'success' if club.status == 'active' else 'warning' if club.status == 'pending' else 'danger' }}">
+                                        {% if club.status == 'active' %}已通过
+                                        {% elif club.status == 'pending' %}待审核
+                                        {% else %}已拒绝{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ club.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <div style="display: flex; gap: 5px;">
+                                        <a href="{{ url_for('clubs.detail', club_id=club.id) }}" class="btn btn-sm btn-primary">查看</a>
+                                        {% if club.status == 'active' %}
+                                        <form method="POST" action="{{ url_for('admin.toggle_club_status', club_id=club.id) }}" style="display: inline;">
+                                            <input type="hidden" name="status" value="inactive">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要停用该社团吗？');">停用</button>
+                                        </form>
+                                        {% elif club.status == 'rejected' %}
+                                        <form method="POST" action="{{ url_for('admin.toggle_club_status', club_id=club.id) }}" style="display: inline;">
+                                            <input type="hidden" name="status" value="active">
+                                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('确定要恢复该社团吗？');">恢复</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    {% if clubs.pages > 1 %}
+                    <div class="pagination" style="margin-top: 20px;">
+                        {% if clubs.has_prev %}
+                        <a href="{{ url_for('admin.clubs', page=clubs.prev_num) }}">&laquo; 上一页</a>
+                        {% else %}
+                        <span class="disabled">&laquo; 上一页</span>
+                        {% endif %}
+                        
+                        {% for page in clubs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page %}
+                                {% if page == clubs.page %}
+                                <span class="active">{{ page }}</span>
+                                {% else %}
+                                <a href="{{ url_for('admin.clubs', page=page) }}">{{ page }}</a>
+                                {% endif %}
+                            {% else %}
+                            <span>...</span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if clubs.has_next %}
+                        <a href="{{ url_for('admin.clubs', page=clubs.next_num) }}">下一页 &raquo;</a>
+                        {% else %}
+                        <span class="disabled">下一页 &raquo;</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="empty-state" style="padding: 30px;">
+                        <h3>暂无社团</h3>
+                        <p>还没有任何社团注册</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

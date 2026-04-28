@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ activity.title }} - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>{{ activity.title }}</h1>
+        <p>{{ activity.club.name }} · {{ activity.start_time.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-header">
+                活动详情
+            </div>
+            <div class="card-body">
+                {% if activity.description %}
+                <p style="white-space: pre-wrap; line-height: 1.8;">{{ activity.description }}</p>
+                {% else %}
+                <p style="color: #666;">暂无活动详情</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                活动信息
+            </div>
+            <div class="card-body">
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">主办社团</span>
+                    <strong><a href="{{ url_for('clubs.detail', club_id=activity.club.id) }}" style="color: var(--primary-color);">{{ activity.club.name }}</a></strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">活动地点</span>
+                    <strong>{{ activity.location or '待定' }}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">开始时间</span>
+                    <strong>{{ activity.start_time.strftime('%Y-%m-%d %H:%M') }}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">结束时间</span>
+                    <strong>{{ activity.end_time.strftime('%Y-%m-%d %H:%M') }}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">报名情况</span>
+                    <strong>
+                        {{ activity.current_participants }} / {{ activity.max_participants }} 人
+                        {% if activity.get_available_spots() > 0 %}
+                        <span class="badge badge-success" style="margin-left: 10px;">剩余 {{ activity.get_available_spots() }} 个名额</span>
+                        {% else %}
+                        <span class="badge badge-danger" style="margin-left: 10px;">名额已满</span>
+                        {% endif %}
+                    </strong>
+                </div>
+                <div>
+                    <span style="color: #666; display: block; margin-bottom: 5px;">活动状态</span>
+                    <span class="badge badge-{{ 'success' if activity.status == 'published' else 'warning' }}">
+                        {% if activity.status == 'published' %}报名中
+                        {% elif activity.status == 'ongoing' %}进行中
+                        {% elif activity.status == 'ended' %}已结束
+                        {% else %}{{ activity.status }}{% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            {% if current_user.is_authenticated %}
+            <div class="card-footer">
+                {% if activity.status == 'published' %}
+                    {% if is_registered %}
+                    <form method="POST" action="{{ url_for('activities.cancel_registration', activity_id=activity.id) }}" onsubmit="return confirm('确定要取消报名吗？');">
+                        <button type="submit" class="btn btn-danger btn-block">取消报名</button>
+                    </form>
+                    {% else %}
+                        {% if activity.get_available_spots() > 0 %}
+                        <form method="POST" action="{{ url_for('activities.register', activity_id=activity.id) }}">
+                            <button type="submit" class="btn btn-primary btn-block">立即报名</button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-secondary btn-block" disabled>名额已满</button>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                <button class="btn btn-secondary btn-block" disabled>活动不可报名</button>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="card-footer">
+                <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary btn-block">登录后报名</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if current_user.is_authenticated %}
+        {% set membership = ClubMember.query.filter_by(user_id=current_user.id, club_id=activity.club_id, status='active').first() %}
+        {% if membership and membership.role in ['president', 'vice_president'] %}
+        <div class="card mt-20">
+            <div class="card-header flex flex-between">
+                <span>已报名人员 ({{ registrations|length }} 人)</span>
+                <a href="{{ url_for('activities.edit', activity_id=activity.id) }}" class="btn btn-sm btn-outline-primary">编辑活动</a>
+            </div>
+            <div class="card-body">
+                {% if registrations %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>学号</th>
+                            <th>报名时间</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                        <tr>
+                            <td>{{ reg.user.real_name }}</td>
+                            <td>{{ reg.user.student_id }}</td>
+                            <td>{{ reg.registration_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <span class="badge badge-{{ 'success' if reg.status == 'registered' else 'secondary' }}">
+                                    {% if reg.status == 'registered' %}已报名{% else %}{{ reg.status }}{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color: #666; text-align: center; padding: 20px;">暂无报名人员</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

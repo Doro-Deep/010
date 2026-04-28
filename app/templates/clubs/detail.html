@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ club.name }} - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>{{ club.name }}</h1>
+        <p>{{ club.category }} · {{ club.get_member_count() }} 名成员</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-header">
+                社团简介
+            </div>
+            <div class="card-body">
+                {% if club.description %}
+                <p style="white-space: pre-wrap; line-height: 1.8;">{{ club.description }}</p>
+                {% else %}
+                <p style="color: #666;">暂无简介</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                社团信息
+            </div>
+            <div class="card-body">
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">社团名称</span>
+                    <strong>{{ club.name }}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">所属分类</span>
+                    <span class="badge badge-primary">{{ club.category }}</span>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">社长</span>
+                    <strong>{% if club.president %}{{ club.president.real_name }}{% else %}暂无{% endif %}</strong>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="color: #666; display: block; margin-bottom: 5px;">成员数</span>
+                    <strong>{{ club.get_member_count() }} 人</strong>
+                </div>
+                <div>
+                    <span style="color: #666; display: block; margin-bottom: 5px;">成立时间</span>
+                    <strong>{{ club.created_at.strftime('%Y-%m-%d') }}</strong>
+                </div>
+            </div>
+            
+            {% if current_user.is_authenticated %}
+            <div class="card-footer">
+                {% set is_member = club.members.filter_by(user_id=current_user.id, status='active').first() %}
+                {% if is_member %}
+                <form method="POST" action="{{ url_for('clubs.leave', club_id=club.id) }}" onsubmit="return confirm('确定要退出该社团吗？');">
+                    <button type="submit" class="btn btn-danger btn-sm">退出社团</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('clubs.join', club_id=club.id) }}">
+                    <button type="submit" class="btn btn-primary">加入社团</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card mt-20">
+        <div class="card-header flex flex-between">
+            <span>社团成员 ({{ members|length }})</span>
+            {% if current_user.is_authenticated %}
+                {% set current_membership = club.members.filter_by(user_id=current_user.id, status='active').first() %}
+                {% if current_membership and current_membership.role in ['president', 'vice_president'] %}
+                <a href="{{ url_for('clubs.members') }}" class="btn btn-sm btn-outline-primary">管理成员</a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {% if members %}
+            <div class="grid grid-4" style="gap: 15px;">
+                {% for member in members %}
+                <div style="text-align: center; padding: 15px; background-color: #f9f9f9; border-radius: 8px;">
+                    <div style="width: 50px; height: 50px; background-color: var(--primary-color); border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem; font-weight: bold;">
+                        {{ member.user.real_name[:1] }}
+                    </div>
+                    <strong style="display: block; margin-bottom: 5px;">{{ member.user.real_name }}</strong>
+                    <span class="badge badge-{{ 'success' if member.role == 'president' else 'primary' if member.role == 'vice_president' else 'secondary' }}">
+                        {% if member.role == 'president' %}社长{% elif member.role == 'vice_president' %}副社长{% else %}成员{% endif %}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding: 30px;">
+                <p style="color: #666;">暂无成员</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="card mt-20">
+        <div class="card-header flex flex-between">
+            <span>社团活动</span>
+            {% if current_user.is_authenticated %}
+                {% set current_membership = club.members.filter_by(user_id=current_user.id, status='active').first() %}
+                {% if current_membership and current_membership.role in ['president', 'vice_president'] %}
+                <a href="{{ url_for('activities.create') }}" class="btn btn-sm btn-outline-primary">发布活动</a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {% set club_activities = club.activities.filter_by(status='published').order_by(Activity.start_time.desc()).limit(5).all() %}
+            {% if club_activities %}
+            <div class="grid grid-2" style="gap: 15px;">
+                {% for activity in club_activities %}
+                <div class="card" style="margin: 0;">
+                    <div class="card-body">
+                        <div class="flex flex-between mb-10">
+                            <span class="badge badge-{{ 'success' if activity.status == 'published' else 'warning' }}">
+                                {% if activity.status == 'published' %}报名中{% else %}{{ activity.status }}{% endif %}
+                            </span>
+                            <span style="color: #666; font-size: 0.85rem;">{{ activity.start_time.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                        <h4 style="margin-bottom: 10px;">
+                            <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" style="color: #333; text-decoration: none;">
+                                {{ activity.title }}
+                            </a>
+                        </h4>
+                        <p style="color: #666; font-size: 0.9rem;">
+                            {{ activity.description[:50] }}{% if activity.description|length > 50 %}...{% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding: 30px;">
+                <p style="color: #666;">暂无活动</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

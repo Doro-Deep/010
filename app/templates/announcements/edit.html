@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑公告 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>编辑公告</h1>
+        <p>修改公告内容</p>
+    </div>
+</div>
+
+<div class="container" style="padding: 40px 0;">
+    <div style="max-width: 700px; margin: 0 auto;">
+        <div class="card">
+            <div class="card-body p-20">
+                <form method="POST" action="{{ url_for('announcements.edit', announcement_id=announcement.id) }}">
+                    <div class="form-group">
+                        <label for="title" class="required">公告标题</label>
+                        <input type="text" id="title" name="title" class="form-control" value="{{ announcement.title }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="content" class="required">公告内容</label>
+                        <textarea id="content" name="content" class="form-control" rows="10" required>{{ announcement.content }}</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-check">
+                            <input type="checkbox" name="is_pinned" {% if announcement.is_pinned %}checked{% endif %}>
+                            <span>置顶公告</span>
+                        </label>
+                    </div>
+                    
+                    <div class="flex gap-10" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary btn-lg">保存修改</button>
+                        <a href="{{ url_for('clubs.my_club') }}" class="btn btn-secondary btn-lg">取消</a>
+                        <form method="POST" action="{{ url_for('announcements.delete', announcement_id=announcement.id) }}" onsubmit="return confirm('确定要删除此公告吗？');" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-lg">删除公告</button>
+                        </form>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

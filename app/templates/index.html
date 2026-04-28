@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 校园社团管理系统{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>校园社团管理系统</h1>
+        <p>探索丰富多彩的校园社团生活，加入你感兴趣的社团，参与精彩活动，结交志同道合的朋友。</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('clubs.list_all') }}" class="btn btn-primary">浏览社团</a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary">立即注册</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="container" style="padding: 60px 0;">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>{{ clubs|length }}</h3>
+            <p>活跃社团</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ activities|length }}</h3>
+            <p>精彩活动</p>
+        </div>
+        <div class="stat-card">
+            <h3>500+</h3>
+            <p>社团成员</p>
+        </div>
+        <div class="stat-card">
+            <h3>98%</h3>
+            <p>满意度</p>
+        </div>
+    </div>
+</section>
+
+<section class="container" style="padding: 40px 0;">
+    <div class="section-header">
+        <h2 class="section-title">热门社团</h2>
+        <a href="{{ url_for('clubs.list_all') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+    </div>
+    
+    {% if clubs %}
+    <div class="grid grid-3">
+        {% for club in clubs %}
+        <div class="card club-card">
+            <div class="card-body">
+                <div class="club-header">
+                    <div class="club-logo">{{ club.name[:1] }}</div>
+                    <div class="club-info">
+                        <h3><a href="{{ url_for('clubs.detail', club_id=club.id) }}" style="color: #333; text-decoration: none;">{{ club.name }}</a></h3>
+                        <span class="badge badge-primary">{{ club.category }}</span>
+                    </div>
+                </div>
+                <p style="color: #666; margin-bottom: 15px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                    {{ club.description or '暂无简介' }}
+                </p>
+                <div class="flex flex-between">
+                    <span style="color: #666; font-size: 0.9rem;">
+                        👥 {{ club.get_member_count() }} 名成员
+                    </span>
+                    <a href="{{ url_for('clubs.detail', club_id=club.id) }}" class="btn btn-sm btn-primary">查看详情</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <h3>暂无社团</h3>
+        <p>快来成为第一个社团的创建者吧！</p>
+    </div>
+    {% endif %}
+</section>
+
+<section style="background-color: #f8f9fa; padding: 60px 0;">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">最新活动</h2>
+            <a href="{{ url_for('activities.list_all') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+        </div>
+        
+        {% if activities %}
+        <div class="grid grid-3">
+            {% for activity in activities %}
+            <div class="card activity-card">
+                <div class="card-body">
+                    <div class="flex flex-between mb-10">
+                        <span class="badge badge-{{ 'success' if activity.status == 'published' else 'warning' }}">
+                            {% if activity.status == 'published' %}报名中{% else %}{{ activity.status }}{% endif %}
+                        </span>
+                        <span style="color: #666; font-size: 0.9rem;">
+                            📅 {{ activity.start_time.strftime('%m-%d') }}
+                        </span>
+                    </div>
+                    <h3 style="margin-bottom: 10px;">
+                        <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" style="color: #333; text-decoration: none;">
+                            {{ activity.title }}
+                        </a>
+                    </h3>
+                    <p style="color: #666; margin-bottom: 15px; font-size: 0.9rem;">
+                        {{ activity.description[:80] }}{% if activity.description|length > 80 %}...{% endif %}
+                    </p>
+                    <div class="activity-meta">
+                        <span>📍 {{ activity.location or '待定' }}</span>
+                        <span>👥 {{ activity.current_participants }}/{{ activity.max_participants }}</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('activities.detail', activity_id=activity.id) }}" class="btn btn-sm btn-primary btn-block">查看详情</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <h3>暂无活动</h3>
+            <p>敬请期待社团发布的精彩活动！</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="container" style="padding: 60px 0;">
+    <div class="section-header">
+        <h2 class="section-title">置顶公告</h2>
+        <a href="{{ url_for('announcements.list_all') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+    </div>
+    
+    {% if announcements %}
+    <div class="grid grid-2">
+        {% for announcement, club_name, creator_name in announcements %}
+        <div class="card">
+            <div class="card-header flex flex-between">
+                <span><strong>{{ club_name }}</strong></span>
+                {% if announcement.is_pinned %}
+                <span class="badge badge-warning">📌 置顶</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h3 style="margin-bottom: 10px;">
+                    <a href="{{ url_for('announcements.detail', announcement_id=announcement.id) }}" style="color: #333; text-decoration: none;">
+                        {{ announcement.title }}
+                    </a>
+                </h3>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
+                    {{ announcement.content[:150] }}{% if announcement.content|length > 150 %}...{% endif %}
+                </p>
+                <div class="flex flex-between" style="color: #999; font-size: 0.85rem;">
+                    <span>发布人: {{ creator_name }}</span>
+                    <span>{{ announcement.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <h3>暂无公告</h3>
+        <p>社团公告将在此展示</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
